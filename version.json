@@ -1,5 +1,5 @@
 {
-  "version": "1.8.2",
-  "build": "2026-10-05",
-  "notes": "Anahtarsız kullanım, yeni bölüm takibi, izleme tarihi, Android'de yedek kaydetme"
+  "version": "1.8.4",
+  "build": "2026-10-20",
+  "notes": "Listelerim taşması düzeldi; AI ekranında saat/gün gösterimi; ortalama puanın yanında puan sayısı; aramada 'Kişi olarak' çipi ve daha doğru kişi araması"
 }

@@ -15,8 +15,8 @@ const TMDB_PROXY = 'https://izlence-tmdb.saimkamil.workers.dev/3';
 /* uygulama kimligi */
 const APP = {
   name: 'Izlence',
-  version: '1.8.2',
-  build: '2026-10-05',
+  version: '1.8.4',
+  build: '2026-10-20',
   developer: 'kamilsaim',
   site: 'https://izlence.web.app',
 };
@@ -446,9 +446,11 @@ async function searchTitles(text, opts) {
       want('movie') ? call('/search/movie', { query: text, include_adult: 'false', primary_release_year: o.year, language: o.language, page }) : {},
       want('tv') ? call('/search/tv', { query: text, include_adult: 'false', first_air_date_year: o.year, language: o.language, page }) : {},
     ]);
+    // iki listeyi birleştirirken TMDB'nin alaka sırası kaybolur; yalnız popülerliğe
+    // göre dizilince adında sorgu geçmeyen popüler yapımlar öne çıkıyordu
     const items = (mv.results || []).map((x) => norm(x, 'movie'))
       .concat((tv.results || []).map((x) => norm(x, 'tv')))
-      .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      .sort((a, b) => titleScore(b, text) - titleScore(a, text) || (b.popularity || 0) - (a.popularity || 0));
     items.hasMore = page < Math.max(mv.total_pages || 1, tv.total_pages || 1);
     return items;
   }
@@ -500,7 +502,9 @@ async function trendingNow() {
 }
 
 async function searchPeople(text) {
-  const d = await tmdb('/search/person', { query: text, include_adult: 'false' });
+  // kişi araması İngilizce: Türkçede adlar yerelleşiyor ("Deni Vilenüv") ve
+  // sıralama bozuluyor ("tarkovsky" Andrei Tarkovsky'yi hiç getirmiyordu)
+  const d = await tmdb('/search/person', { query: text, include_adult: 'false', language: 'en-US' });
   return (d.results || []).filter((p) => (p.known_for_department || '') !== '');
 }
 
@@ -508,7 +512,11 @@ async function searchPeople(text) {
 async function personFilms(person) {
   const d = await tmdb('/person/' + person.id + '/combined_credits');
   const crew = (d.crew || []).filter((c) => ['Director', 'Writer'].indexOf(c.job) !== -1);
-  const all = (d.cast || []).concat(crew).map((x) => norm(x));
+  // talk show, haber, ödül töreni gibi "kendisi" olarak çıktığı kayıtlar filmografiyi boğuyordu
+  const SHOW_GENRES = [10763, 10764, 10767]; // haber, reality, talk
+  const cast = (d.cast || []).filter((c) => !/^(self|himself|herself|themselves|kendisi)\b/i.test(c.character || '')
+    && !(c.genre_ids || []).some((g) => SHOW_GENRES.indexOf(g) !== -1));
+  const all = cast.concat(crew).map((x) => norm(x));
   const seen = new Set();
   return all
     .filter((m) => m.title && !seen.has(m.key) && seen.add(m.key))
@@ -517,6 +525,49 @@ async function personFilms(person) {
 
 function normName(s) {
   return (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+}
+
+/* başlığın sorguya yakınlığı: 3 birebir, 2 ile başlıyor, 1 içeriyor, 0 yok */
+function titleScore(m, text) {
+  const q = normName(text);
+  let best = 0;
+  [m.title, m.original_title].forEach((t) => {
+    const n = normName(t);
+    if (!n || !q) return;
+    best = Math.max(best, n === q ? 3 : n.startsWith(q) ? 2 : n.indexOf(q) !== -1 ? 1 : 0);
+  });
+  return best;
+}
+
+/* Sorgu bir kişiyi mi arıyor? Başlık eşleşmesi yerine filmografi gösterilecek kişi.
+   Adı "Yellowstone", "Batman", "Leon" olan tanınmamış kişiler aynı adlı yapımı
+   ezmesin diye: birebir başlık eşleşmesi varsa kişi yok; tek kelimede yalnızca
+   soyadı tutan ve tanınmış (popülerlik >= 2) kişi kabul edilir. */
+function personForQuery(people, text, titles) {
+  if (titles.some((m) => titleScore(m, text) === 3)) return null;
+  const q = normName(text);
+  if (q.indexOf(' ') !== -1) return people.find((x) => personMatch(x, q) === 2) || null;
+  return people.find((x) => personMatch(x, q) === 1 && (x.popularity || 0) >= 2) || null;
+}
+
+/* 2 tam ad, 1 soyadı tutuyor, 0 yok.
+   TMDB adı dile göre yerelleştirebiliyor ("Deni Vilenüv"), özgün adla da karşılaştır. */
+function personMatch(x, q) {
+  let best = 0;
+  [x.name, x.original_name].map(normName).filter(Boolean).forEach((n) => {
+    const parts = n.split(/\s+/);
+    if (n === q) best = 2;
+    else if (parts.length > 1 && parts[parts.length - 1] === q) best = Math.max(best, 1);
+  });
+  return best;
+}
+
+/* başlık sonuçları gösterilirken "Kişi olarak: Andrei Tarkovsky" çipi
+   (aynı adlı belgesel kişinin önüne geçtiğinde kişiye tek dokunuşla geçilsin) */
+function personHintHTML(people, text) {
+  const q = normName(text);
+  const x = people.find((p) => personMatch(p, q) && (p.popularity || 0) >= 2);
+  return x ? `<div class="chip-row"><span class="muted">Kişi olarak:</span><button class="chip" data-person="${x.id}">${esc(x.name)}</button></div>` : '';
 }
 
 function tipsHTML(q) {
@@ -660,9 +711,10 @@ const runSearch = debounce(async (raw) => {
 
     // sorgu bir kişinin adıyla birebir eşleşiyorsa (örn. "Tom Hardy"), az sayıda
     // rastgele başlık eşleşmesi yerine doğrudan o kişinin filmografisini göster
+    let exactPeople = [];
     if (!p.year) {
-      const exactPeople = await searchPeople(p.text).catch(() => []);
-      const exactPerson = exactPeople.find((x) => normName(x.name) === normName(p.text));
+      exactPeople = await searchPeople(p.text).catch(() => []);
+      const exactPerson = personForQuery(exactPeople, p.text, results);
       if (exactPerson) {
         status.textContent = 'Kişi olarak aranıyor…';
         const films = await personFilms(exactPerson);
@@ -678,7 +730,7 @@ const runSearch = debounce(async (raw) => {
     }
 
     if (results.length) {
-      return done(countMsg(results), results, '', titleMore({ year: p.year }, results));
+      return done(countMsg(results), results, personHintHTML(exactPeople, p.text), titleMore({ year: p.year }, results));
     }
 
     // 4) İngilizce / orijinal başlık denemesi
@@ -1153,7 +1205,7 @@ function renderStats() {
       <div class="kpi"><div class="kpi-val">${wMovies.length}</div><div class="kpi-lab">İzlenen film</div></div>
       <div class="kpi"><div class="kpi-val">${wSeries.length}</div><div class="kpi-lab">İzlenen dizi${eps ? ' · ' + eps + ' bölüm' : ''}</div></div>
       <div class="kpi"><div class="kpi-val">${est ? Math.round(est / 60) + ' sa' : '—'}</div><div class="kpi-lab">Toplam süre (tahmini)</div></div>
-      <div class="kpi"><div class="kpi-val">${avg ? avg.toFixed(1) : '—'}</div><div class="kpi-lab">Ortalama puanım</div></div>
+      <div class="kpi"><div class="kpi-val">${avg ? avg.toFixed(1) : '—'}</div><div class="kpi-lab">Ortalama puanım${rated.length ? ' · ' + rated.length + ' puan' : ''}</div></div>
       <div class="kpi"><div class="kpi-val">${gRows.length ? esc(gRows[0][0]) : '—'}</div><div class="kpi-lab">En çok izlenen tür</div></div>
     </div>
 
@@ -2636,7 +2688,11 @@ function restoreAI() {
       renderAIResults(saved.items);
       $('#ai-empty').hidden = true;
       const mins = Math.round((Date.now() - saved.at) / 60000);
-      $('#ai-status').textContent = 'Son öneri listesi' + (mins < 1 ? ' · az önce' : ` · ${mins} dk önce`);
+      const ago = mins < 1 ? 'az önce'
+        : mins < 60 ? mins + ' dk önce'
+        : mins < 1440 ? Math.round(mins / 60) + ' saat önce'
+        : Math.round(mins / 1440) + ' gün önce';
+      $('#ai-status').textContent = 'Son öneri listesi · ' + ago;
       if (saved.ask) $('#ai-prompt').value = saved.ask;
     }
   } catch (e) { /* yoksay */ }

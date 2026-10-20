@@ -10,7 +10,7 @@ function trimImages(cache) {
     : null));
 }
 
-const VERSION = 'izlence-v1.8.2';
+const VERSION = 'izlence-v1.8.4';
 const SHELL = [
   './',
   './index.html',

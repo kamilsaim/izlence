@@ -98,7 +98,8 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 #rec-results .badges{right:42px}
 .link-btn{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
 /* Keşfet: tür süzgeci */
-.seg-type{margin:10px 0 4px}
+/* Secici yapiskan .search-wrap icinde; disarida kalinca kaydirmada kutunun altina giriyordu. */
+.seg-type{margin:10px 0 0}
 #search-results[data-type="movie"] .card-movie[data-card^="tv-"],
 #search-results[data-type="tv"] .card-movie:not([data-card^="tv-"]){display:none}
 /* arama ipuçları */
@@ -106,7 +107,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .tips h3{font-size:15px;margin:0 0 8px}
 .tips ul{margin:0;padding-left:18px;color:var(--text2);font-size:14px;line-height:1.7}
 .tips code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:12.5px}
-.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
 .chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;min-height:36px}
 .chip:hover{background:var(--surface2)}
 .poster{position:relative;aspect-ratio:2/3;border-radius:var(--radius);overflow:hidden;background:var(--surface2);border:1px solid var(--border)}
@@ -138,7 +139,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .count{font-size:11px;font-weight:700;background:var(--surface2);border-radius:999px;padding:1px 6px}
 .seg-btn.is-active .count{background:var(--accent-soft);color:var(--accent)}
 .toolbar{display:flex;gap:8px;margin:12px 0 16px}
-.mini-input{flex:1;min-height:40px;padding:0 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);outline:none}
+.mini-input{flex:1;min-width:0;min-height:40px;padding:0 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);outline:none}
 #lib-sort{flex:0 0 auto;max-width:45%}
 
 .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}

@@ -100,7 +100,7 @@ Arama tek bir TMDB çağrısı değil, kademeli genişleyen bir zincir: IMDb kod
 
 Arama kutusunun altındaki **Tümü / Film / Dizi** süzgeci başlık aramasında doğrudan film ya da dizi aramasına gider, böylece sayfalama da seçilen türde devam eder. Kişi, seri, konu ve trend sonuçlarında ise gelen liste ekranda süzülür. Seçim hatırlanır.
 
-Sorgu bir kişinin adıyla birebir eşleşiyorsa (örneğin `Tom Hardy`), aynı adı taşıyan birkaç rastgele başlık yerine doğrudan o kişinin filmografisi listelenir. Uzun sonuç kümeleri kırpılmaz; altındaki **Daha fazla göster** düğmesi başlık ve konu aramasında sonraki TMDB sayfasını çeker, filmografide kırkar kırkar açar.
+Sorgu bir kişiyi arıyorsa doğrudan o kişinin filmografisi listelenir: tam adla (`Tom Hardy`, `Nuri Bilge Ceylan`) ya da tanınmış birinin soyadıyla (`nolan`, `villeneuve`). Adı sorguyla birebir aynı bir yapım varsa (`Yellowstone`, `Batman`, `Leon`) yapım öncelikli kalır; aynı adlı belgeseller kişinin önüne geçtiğinde (`tarkovsky`) sonuçların üstünde **Kişi olarak** çipi çıkar. Filmografiden talk show, haber ve ödül töreni konuklukları ayıklanır. Film/Dizi seçiliyken ya da yıl verilmişse sonuçlar önce başlığın sorguya yakınlığına, sonra popülerliğe göre sıralanır. Uzun sonuç kümeleri kırpılmaz; altındaki **Daha fazla göster** düğmesi başlık ve konu aramasında sonraki TMDB sayfasını çeker, filmografide kırkar kırkar açar.
 
 ## Yol haritası
 
