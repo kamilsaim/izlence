@@ -15,8 +15,8 @@ const TMDB_PROXY = 'https://izlence-tmdb.saimkamil.workers.dev/3';
 /* uygulama kimligi */
 const APP = {
   name: 'Izlence',
-  version: '1.8.4',
-  build: '2026-10-20',
+  version: '1.9.0',
+  build: '2026-11-04',
   developer: 'kamilsaim',
   site: 'https://izlence.web.app',
 };

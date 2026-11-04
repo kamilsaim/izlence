@@ -1,5 +1,5 @@
 {
-  "version": "1.8.4",
-  "build": "2026-10-20",
-  "notes": "Listelerim taşması düzeldi; AI ekranında saat/gün gösterimi; ortalama puanın yanında puan sayısı; aramada 'Kişi olarak' çipi ve daha doğru kişi araması"
+  "version": "1.9.0",
+  "build": "2026-11-04",
+  "notes": "Yeni logo ve ikon"
 }

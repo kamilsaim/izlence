@@ -53,7 +53,7 @@ button,input,select{font:inherit;color:inherit}
 .topbar{flex:0 0 auto;position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--canvas) 88%,transparent);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
 .topbar-inner{max-width:1120px;margin:0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:650;letter-spacing:-.01em}
-.brand-mark{width:auto;height:22px;display:block}
+.brand-mark{width:24px;height:24px;display:block}
 .icon-btn{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:var(--radius-sm);cursor:pointer;margin-right:-10px}
 .icon-btn svg{width:21px;height:21px;fill:none;stroke:var(--text2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn:hover{background:var(--surface2)}
